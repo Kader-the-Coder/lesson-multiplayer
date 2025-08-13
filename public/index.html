@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson Multiplayer Test</title>
+</head>
+<body>
+    <h1>Lesson Multiplayer Test</h1>
+    <div id="output"></div>
+    <input id="questionInput" placeholder="Type a question (teacher)">
+    <button id="sendQuestion">Send Question</button>
+    <input id="answerInput" placeholder="Type your answer (student)">
+    <button id="sendAnswer">Send Answer</button>
+
+    <script src="https://unpkg.com/colyseus.js/dist/colyseus.js"></script>
+    <script>
+        const client = new Colyseus.Client(location.origin.replace(/^http/, 'ws'));
+        client.joinOrCreate("lesson").then(room => {
+            console.log("Joined room:", room.id);
+
+            room.onMessage("newQuestion", question => {
+                document.getElementById("output").innerHTML = `<h2>${question}</h2>`;
+            });
+
+            room.onMessage("updateAnswers", answers => {
+                document.getElementById("output").innerHTML += `<p>Answers: ${JSON.stringify(answers)}</p>`;
+            });
+
+            document.getElementById("sendQuestion").onclick = () => {
+                const q = document.getElementById("questionInput").value;
+                room.send("setQuestion", q);
+            };
+
+            document.getElementById("sendAnswer").onclick = () => {
+                const a = document.getElementById("answerInput").value;
+                room.send("answer", a);
+            };
+        });
+    </script>
+</body>
+</html>
