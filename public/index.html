@@ -14,7 +14,8 @@
 
     <script src="https://unpkg.com/colyseus.js/dist/colyseus.js"></script>
     <script>
-        const client = new Colyseus.Client(location.origin.replace(/^http/, 'ws'));
+        const client = new Colyseus.Client("wss://lesson-multiplayer.onrender.com");
+
         client.joinOrCreate("lesson").then(room => {
             console.log("Joined room:", room.id);
 
